@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing workspace membership pointer and personal identity (PII isolated to owner or admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "admin", "inventory_manager", "purchasing", "branch_manager", "staff"] },
+        "assignedLocationId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "workspaceId", "role", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Top-level business workspace with configurable replenishment and alert thresholds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "INR", "CAD", "AUD"] },
+        "defaultTargetCoverDays": { "type": "integer" },
+        "defaultBufferDays": { "type": "integer" },
+        "slowMoverDays": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerId", "currency", "defaultTargetCoverDays", "defaultBufferDays", "slowMoverDays", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "RBAC membership record granting a user a specific role inside a workspace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["owner", "admin", "inventory_manager", "purchasing", "branch_manager", "staff"] },
+        "assignedLocationId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Physical warehouse, branch, store outlet, or storage area holding stock.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["warehouse", "branch", "outlet", "storage"] },
+        "address": { "type": "string", "maxLength": 240 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "name", "code", "type", "active", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Supplier profile with contact details, lead time, and purchasing notes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "leadTimeDays": { "type": "integer" },
+        "paymentTerms": { "type": "string", "maxLength": 80 },
+        "onTimeRate": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "name", "code", "leadTimeDays", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalogue product definition with SKU, variant, pricing, supplier link, and replenishment thresholds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "variant": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "unitCost": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "defaultSupplierId": { "type": "string", "maxLength": 128 },
+        "defaultSupplierName": { "type": "string", "maxLength": 140 },
+        "reorderThreshold": { "type": "integer" },
+        "reorderQty": { "type": "integer" },
+        "safetyStock": { "type": "integer" },
+        "targetCoverDays": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "sku", "name", "category", "unit", "unitCost", "sellingPrice", "reorderThreshold", "reorderQty", "safetyStock", "active", "createdAt", "updatedAt"]
+    },
+    "StockLevel": {
+      "title": "StockLevel",
+      "description": "Current on-hand and reserved quantity for a product at a specific location.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "quantity": { "type": "integer" },
+        "reservedQty": { "type": "integer" },
+        "minThreshold": { "type": "integer" },
+        "lastMovedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "productId", "productName", "sku", "locationId", "locationName", "quantity", "reservedQty", "minThreshold", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Append-only ledger record of receiving, sales, transfers, returns, damaged goods, or adjustments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "toLocationId": { "type": "string", "maxLength": 128 },
+        "toLocationName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["receive", "sale", "transfer", "return", "damaged", "adjustment"] },
+        "quantity": { "type": "integer" },
+        "previousQty": { "type": "integer" },
+        "newQty": { "type": "integer" },
+        "reference": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "performedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "performedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "movementDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "productId", "productName", "sku", "locationId", "locationName", "type", "quantity", "previousQty", "newQty", "performedByUid", "performedByName", "movementDate", "createdAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Procurement order linking a supplier, destination location, status lifecycle, and bounded line items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "poNumber": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["draft", "ordered", "in_transit", "partial", "received", "cancelled"] },
+        "items": { "type": "array", "description": "Bounded array of up to 50 line item maps." },
+        "totalAmount": { "type": "number" },
+        "expectedDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "rationale": { "type": "string", "maxLength": 600 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "poNumber", "supplierId", "supplierName", "locationId", "locationName", "status", "items", "totalAmount", "createdByUid", "createdByName", "createdAt", "updatedAt"]
+    },
+    "AlertAck": {
+      "title": "AlertAck",
+      "description": "Acknowledgement state for a dynamically calculated stock or slow-mover alert.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "note": { "type": "string", "maxLength": 300 },
+        "acknowledgedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "acknowledgedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "acknowledgedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "acknowledgedByUid", "acknowledgedByName", "acknowledgedAt"]
+    },
+    "AIReport": {
+      "title": "AIReport",
+      "description": "Saved AI-generated executive summary and replenishment recommendation report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "executiveSummary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "highlights": { "type": "array", "description": "Bounded list of up to 10 highlight maps." },
+        "recommendations": { "type": "array", "description": "Bounded list of up to 10 recommendation maps." },
+        "caveats": { "type": "string", "maxLength": 600 },
+        "generatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "generatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "executiveSummary", "highlights", "recommendations", "generatedByUid", "generatedByName", "createdAt"]
+    },
+    "MetaSentinel": {
+      "title": "MetaSentinel",
+      "description": "Sentinel record preventing repeated demo data seeding.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seeded": { "type": "boolean" },
+        "seededByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "seeded", "seededByUid", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents (owner or global admin only)."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Workspace settings and global thresholds."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Master RBAC membership documents."
+    },
+    "/workspaces/{workspaceId}/locations/{locationId}": {
+      "schema": { "$ref": "#/entities/Location" },
+      "description": "Warehouses, branches, and storage locations."
+    },
+    "/workspaces/{workspaceId}/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier profiles and lead-time notes."
+    },
+    "/workspaces/{workspaceId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Centralized product catalogue."
+    },
+    "/workspaces/{workspaceId}/stockLevels/{stockId}": {
+      "schema": { "$ref": "#/entities/StockLevel" },
+      "description": "Per-location on-hand inventory quantities."
+    },
+    "/workspaces/{workspaceId}/movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Append-only stock movement audit ledger."
+    },
+    "/workspaces/{workspaceId}/purchaseOrders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Supplier purchase orders and receiving status."
+    },
+    "/workspaces/{workspaceId}/alertAcks/{ackId}": {
+      "schema": { "$ref": "#/entities/AlertAck" },
+      "description": "Acknowledged alert records."
+    },
+    "/workspaces/{workspaceId}/aiReports/{reportId}": {
+      "schema": { "$ref": "#/entities/AIReport" },
+      "description": "Saved AI advisory summaries."
+    },
+    "/workspaces/{workspaceId}/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/MetaSentinel" },
+      "description": "Workspace sentinel metadata."
+    }
+  }
+}

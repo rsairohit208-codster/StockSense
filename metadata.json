@@ -1,0 +1,6 @@
+{
+  "name": "StockSense",
+  "description": "Intelligent inventory and supply chain management platform for multi-location stock visibility, movement tracking, supplier coordination, purchase orders, explainable replenishment, and AI-assisted insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
